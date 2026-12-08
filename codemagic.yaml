@@ -125,6 +125,11 @@ workflows:
       - name: Install dependencies
         script: npm ci
 
+      - name: Work around ExpoModulesJSI quiet build errors on Xcode 27
+        # SDK 57's nested xcodebuild can emit a bogus error despite exiting 0.
+        # Remove only its -quiet flag; compiler failures still stop the build.
+        script: python3 scripts/patch-expo-jsi-xcode27.py
+
       - name: Typecheck
         # Cheap, and it catches the class of breakage that otherwise costs a
         # 30-minute build to discover.
