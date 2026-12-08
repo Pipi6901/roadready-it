@@ -38,7 +38,7 @@ workflows:
     environment:
       groups:
         - app_store_vars
-      node: 20.11.1
+      node: 22
       xcode: latest
       cocoapods: default
       vars:
@@ -136,6 +136,9 @@ workflows:
         # this fails at the first Xcode command.
         script: npx expo prebuild --platform ios --clean --no-install
 
+      - name: Check generated iOS background modes
+        script: python3 scripts/check-ios-background-modes.py ios/*/Info.plist
+
       - name: Install CocoaPods
         script: cd ios && pod install
 
@@ -188,6 +191,9 @@ workflows:
             tail -80 "$f"
           done
           exit 1
+
+      - name: Check archived iOS background modes
+        script: python3 scripts/check-ios-background-modes.py build/ios/ipa/*.ipa
 
     artifacts:
       - build/ios/ipa/*.ipa
